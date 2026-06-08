@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>⚽ Álbum Mundial Pro</title>
+<style>
+:root {
+  --bg-main: #f0f2f5;
+  --bg-card: #ffffff;
+  --primary: #0f172a;
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --text-dark: #1e293b;
+  --text-light: #64748b;
+  --s0: #ffffff;
+  --s1: #4ade80;
+  --s2: #facc15;
+  --danger: #ef4444;
+  --danger-hover: #dc2626;
+}
+
+body {
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  margin: 0;
+  background: var(--bg-main);
+  color: var(--text-dark);
+}
+
+header {
+  position: sticky;
+  top: 0;
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  padding: 15px 20px;
+  z-index: 10;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 800px;
+  margin: 0 auto;
+}
+.header-top h3 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+.user-badge {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  color: #93c5fd;
+  font-weight: bold;
+}
+.btn-perfil {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-perfil:hover {
+  background: rgba(255,255,255,0.2);
+}
+.header-bottom {
+  max-width: 800px;
+  margin: 12px auto 0 auto;
+}
+.stats {
+  font-size: 0.9rem;
+  color: #94a3b8;
+  background: rgba(255,255,255,0.05);
+  padding: 8px 12px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.stats span strong { color: #fff; }
+
+.controls-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+.search {
+  flex: 1;
+  padding: 10px 16px;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background: #fff;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+  transition: border 0.2s, box-shadow 0.2s;
+}
+.search:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+.btn-filter {
+  background: #334155;
+  color: #fff;
+  border: none;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+.btn-filter.active {
+  background: #e11d48;
+}
+
+#app {
+  max-width: 800px;
+  margin: 20px auto;
+  padding: 0 15px;
+}
+
+.section {
+  background: var(--bg-card);
+  margin-bottom: 20px;
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+  border: 1px solid #e2e8f0;
+}
+.section h3 {
+  margin: 0 0 14px 0;
+  font-size: 1.1rem;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(65px, 1fr));
+  gap: 10px;
+}
+
+.sticker {
+  aspect-ratio: 1;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #cbd5e1;
+  font-weight: 700;
+  font-size: 0.95rem;
+  user-select: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  position: relative;
+  overflow: hidden;
+}
+.sticker:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+.s0 { background: var(--s0); color: #64748b; }
+.s1 { background: var(--s1); color: #064e3b; border-color: #86efac; }
+.s2 { background: var(--s2); color: #713f12; border-color: #fde047; }
+.rep-badge {
+  position: absolute;
+  bottom: 3px;
+  right: 4px;
+  background: rgba(0,0,0,0.15);
+  padding: 1px 5px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+/* Pantalla Completa de Selección de Perfil */
+.modal-perfiles {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  color: #fff;
+  overflow-y: auto;
+  padding: 40px 20px;
+  box-sizing: border-box;
+}
+.modal-perfiles h2 { margin: 0 0 4px 0; font-size: 1.8rem; font-weight: 700; text-align: center; }
+.modal-perfiles p { color: #94a3b8; margin: 0 0 25px 0; font-size: 0.95rem; text-align: center; }
+
+.grid-perfiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 20px;
+  max-width: 500px;
+  width: 100%;
+  margin-bottom: 30px;
+}
+.card-perfil {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 15px;
+  box-sizing: border-box;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+}
+.card-perfil:hover {
+  transform: translateY(-5px);
+  background: rgba(255, 255, 255, 0.09);
+  border-color: var(--accent);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+}
+.avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  margin: 0 auto 10px;
+  background-size: cover;
+  background-position: center;
+  border: 3px solid rgba(255,255,255,0.2);
+}
+.card-perfil:hover .avatar { border-color: var(--accent); }
+.name-perfil { font-size: 0.85rem; font-weight: 600; word-break: break-all; color: #e2e8f0; }
+
+/* Botón de configuración/edición de perfil */
+.btn-edit-user {
+  position: absolute;
+  top: 10px; right: 10px;
+  background: rgba(255,255,255,0.1);
+  border: none; width: 26px; height: 26px;
+  border-radius: 50%; color: #fff;
+  font-size: 0.75rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s;
+}
+.btn-edit-user:hover { background: var(--accent); }
+
+.btn-add-profile {
+  background: var(--accent);
+  color: white; border: none;
+  padding: 12px 24px; border-radius: 12px;
+  font-weight: 600; font-size: 0.95rem;
+  cursor: pointer; transition: background 0.2s;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+.btn-add-profile:hover { background: var(--accent-hover); }
+
+/* Ventanas Modales Genéricas (Estilo del Centro) */
+.modal-manager {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(5px);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  box-sizing: border-box;
+}
+.manager-content {
+  background: #ffffff;
+  color: #1e293b;
+  border-radius: 20px;
+  padding: 24px;
+  width: 100%;
+  max-width: 350px;
+  box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15);
+  text-align: center;
+  animation: modalScaleUp 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes modalScaleUp {
+  0% { transform: scale(0.9); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.manager-title { margin: 0 0 6px 0; font-size: 1.25rem; font-weight: 700; color: #0f172a; }
+.manager-subtitle { margin: 0 0 20px 0; font-size: 0.85rem; color: #64748b; }
+
+/* Formulario de Perfiles */
+.form-group {
+  text-align: left;
+  margin-bottom: 16px;
+}
+.form-group label {
+  display: block; font-size: 0.8rem; font-weight: 700;
+  color: #475569; margin-bottom: 6px; text-transform: uppercase;
+}
+.form-control {
+  width: 100%; padding: 10px 12px; box-sizing: border-box;
+  border: 2px solid #e2e8f0; border-radius: 10px;
+  font-size: 0.95rem; outline: none; transition: border-color 0.2s;
+}
+.form-control:focus { border-color: var(--accent); }
+.file-label {
+  display: block; text-align: center; padding: 12px;
+  background: #f1f5f9; border: 2px dashed #cbd5e1;
+  border-radius: 10px; cursor: pointer; font-size: 0.85rem;
+  font-weight: 600; color: #475569; transition: all 0.2s;
+}
+.file-label:hover { background: #e2e8f0; border-color: var(--accent); }
+.file-preview {
+  width: 65px; height: 65px; border-radius: 50%;
+  margin: 10px auto 0; background-size: cover; background-position: center;
+  border: 2px solid #e2e8f0; display: none;
+}
+
+/* Modificadores de contador */
+.counter-box {
+  display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 22px;
+}
+.btn-counter {
+  width: 50px; height: 50px; border-radius: 14px; border: none;
+  background: #f1f5f9; color: #0f172a; font-size: 1.5rem;
+  font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.btn-counter:hover { background: #e2e8f0; }
+.input-counter {
+  width: 80px; height: 50px; border-radius: 14px; border: 2px solid #cbd5e1;
+  text-align: center; font-size: 1.4rem; font-weight: 700; color: #0f172a; outline: none;
+}
+
+.manager-actions { display: flex; flex-direction: column; gap: 8px; }
+.btn-save {
+  background: var(--accent); color: #fff; border: none;
+  padding: 12px; border-radius: 10px; font-weight: 600; font-size: 0.95rem;
+  cursor: pointer;
+}
+.btn-save:hover { background: var(--accent-hover); }
+.row-actions { display: flex; gap: 8px; }
+.btn-sec {
+  flex: 1; background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0;
+  padding: 10px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+}
+.btn-sec:hover { background: #e2e8f0; }
+.btn-danger { color: var(--danger); border-color: #fee2e2; }
+.btn-danger:hover { background: #fee2e2; }
+</style>
+</head>
+<body>
+
+<!-- PANTALLA DE SELECCIÓN Y CONFIGURACIÓN DE PERFILES -->
+<div id="modalPerfiles" class="modal-perfiles">
+  <h2>Control de Álbumes</h2>
+  <p>Selecciona tu cuenta o gestiona tus perfiles de intercambio</p>
+  <div class="grid-perfiles" id="contenedorPerfiles"></div>
+  <button class="btn-add-profile" onclick="openProfileForm(false)">➕ Crear Nuevo Perfil</button>
+</div>
+
+<!-- MODAL FORMULARIO: CREAR O EDITAR PERFIL -->
+<div id="modalProfileForm" class="modal-manager" onclick="closeProfileFormExternal(event)">
+  <div class="manager-content">
+    <h4 class="manager-title" id="profileFormTitle">Nuevo Perfil</h4>
+    <p class="manager-subtitle">Ingresa los datos para guardar localmente</p>
+
+    <div class="form-group">
+      <label>Nombre del Usuario</label>
+      <input type="text" id="profileName" class="form-control" placeholder="Ej. djcs2411">
+    </div>
+
+    <div class="form-group">
+      <label>Foto de Perfil</label>
+      <label for="profileFile" class="file-label">📷 Seleccionar Imagen</label>
+      <input type="file" id="profileFile" accept="image/*" style="display:none;" onchange="handleFileSelect(event)">
+      <div id="profileFilePreview" class="file-preview"></div>
+    </div>
+
+    <div class="manager-actions" style="margin-top:20px;">
+      <button class="btn-save" onclick="saveProfileForm()">💾 Guardar Cambios</button>
+      <div class="row-actions">
+        <button class="btn-sec" onclick="closeProfileForm()">Cancelar</button>
+        <button id="btnDeleteProfile" class="btn-sec btn-danger" style="display:none;" onclick="triggerDeleteConfirm()">🗑️ Eliminar Perfil</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE CONFIRMACIÓN DE ELIMINACIÓN BONITO -->
+<div id="modalDeleteConfirm" class="modal-manager">
+  <div class="manager-content" style="border: 2px solid var(--danger);">
+    <h4 class="manager-title" style="color: var(--danger);">⚠️ ¿Estás totalmente seguro?</h4>
+    <p class="manager-subtitle" id="deleteConfirmText">Esta acción es irreversible y borrará todo el progreso de este álbum.</p>
+    <div class="row-actions" style="margin-top: 15px;">
+      <button class="btn-save" style="background: var(--danger); flex: 1;" onclick="executeProfileDelete()">Sí, Eliminar de Verdad</button>
+      <button class="btn-sec" style="flex: 1;" onclick="closeDeleteConfirm()">No, Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CENTRAL: EDITOR DE CANTIDAD DE CROMOS -->
+<div id="modalManager" class="modal-manager" onclick="closeManagerExternal(event)">
+  <div class="manager-content">
+    <h4 class="manager-title" id="managerTitle">Cromo FWC00</h4>
+    <p class="manager-subtitle">Modifica o escribe la cantidad exacta</p>
+
+    <div class="counter-box">
+      <button class="btn-counter" onclick="adjustInputVal(-1)">−</button>
+      <input type="number" class="input-counter" id="inputCounter" min="0" max="999">
+      <button class="btn-counter" onclick="adjustInputVal(1)">+</button>
+    </div>
+
+    <div class="manager-actions">
+      <button class="btn-save" onclick="saveManagerAction()">💾 Guardar Cantidad</button>
+      <div class="row-actions">
+        <button class="btn-sec" onclick="shortcutManagerAction('clear-rep')">🧹 Solo 1 (Sin Repetidas)</button>
+        <button class="btn-sec btn-danger" onclick="shortcutManagerAction('reset')">🗑️ Vaciar (0)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<header id="mainHeader" style="display:none;">
+  <div class="header-top">
+    <h3>⚽ Álbum Mundial <span class="user-badge" id="nombreUsuario"></span></h3>
+    <button class="btn-perfil" onclick="mostrarSelector()">Cambiar Perfil</button>
+  </div>
+  <div class="header-bottom">
+    <div class="stats" id="stats"></div>
+    <div class="controls-row">
+      <input class="search" id="search" placeholder="Buscar país o sección...">
+      <button class="btn-filter" id="btnRepetidas" onclick="toggleRepetidas()">
+        <span>🔄 Ver Repetidas</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div id="app"></div>
+
+<script>
+// Lista por defecto que se cargará la primera vez
+const perfilesPorDefecto = [
+  { id: 'djcs2411', nombre: 'djcs2411', img: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=150&auto=format&fit=crop&q=80' },
+  { id: 'leinadcesor', nombre: 'leinadcesor', img: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=150&auto=format&fit=crop&q=80' },
+  { id: 'vietnamcnt5', nombre: 'vietnamcnt5', img: 'https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?w=150&auto=format&fit=crop&q=80' }
+];
+
+let listaPerfiles = [];
+let perfilActivo = '';
+let soloRepetidas = false;
+let selectedStickerIdForMenu = '';
+
+// Estados para el editor de perfiles
+let isEditingMode = false;
+let editingProfileId = '';
+let currentBase64Photo = '';
+
+const countries=[
+["MEX","🇲🇽 México"],["RSA","🇿🇦 Sudáfrica"],["KOR","🇰🇷 Corea del Sur"],["CZE","🇨🇿 República Checa"],
+["CAN","🇨🇦 Canadá"],["BIH","🇧🇦 Bosnia y Herzegovina"],["QAT","🇶🇦 Catar"],["SUI","🇨🇭 Suiza"],
+["BRA","🇧🇷 Brasil"],["MAR","🇲🇦 Marruecos"],["HAI","🇭🇹 Haití"],["SCO","🏴 Escocia"],
+["USA","🇺🇸 Estados Unidos"],["PAR","🇵🇾 Paraguay"],["AUS","🇦🇺 Australia"],["TUR","🇹🇷 Turquía"],
+["GER","🇩🇪 Alemania"],["CUW","🇨🇼 Curazao"],["CIV","🇨🇮 Costa de Marfil"],["ECU","🇪🇨 Ecuador"],
+["NED","🇳🇱 Países Bajos"],["JPN","🇯🇵 Japón"],["SWE","🇸🇪 Suecia"],["TUN","🇹🇳 Túnez"],
+["BEL","🇧🇪 Bélgica"],["EGY","🇪🇬 Egipto"],["IRN","🇮🇷 Irán"],["NZL","🇳🇿 Nueva Zelanda"],
+["ESP","🇪🇸 España"],["CPV","🇨🇻 Cabo Verde"],["KSA","🇸🇦 Arabia Saudí"],["URU","🇺🇾 Uruguay"],
+["FRA","🇫🇷 Francia"],["SEN","🇸🇳 Senegal"],["IRQ","🇮🇶 Irak"],["NOR","🇳🇴 Noruega"],
+["ARG","🇦🇷 Argentina"],["ALG","🇩🇿 Argelia"],["AUT","🇦🇹 Austria"],["JOR","🇯🇴 Jordania"],
+["POR","🇵🇹 Portugal"],["COD","🇨🇩 República Democrática del Congo"],["UZB","🇺🇿 Uzbekistán"],["COL","🇨🇴 Colombia"],
+["ENG","🏴 Inglaterra"],["CRO","🇭🇷 Croacia"],["GHA","🇬🇭 Ghana"],["PAN","🇵🇦 Panamá"]
+];
+
+const app=document.getElementById('app');
+const search=document.getElementById('search');
+const modalPerfiles=document.getElementById('modalPerfiles');
+const modalManager=document.getElementById('modalManager');
+const inputCounter=document.getElementById('inputCounter');
+const managerTitle=document.getElementById('managerTitle');
+const mainHeader=document.getElementById('mainHeader');
+const contenedorPerfiles=document.getElementById('contenedorPerfiles');
+const nombreUsuario=document.getElementById('nombreUsuario');
+const btnRepetidas=document.getElementById('btnRepetidas');
+
+// Elementos del modal de perfiles
+const modalProfileForm = document.getElementById('modalProfileForm');
+const profileFormTitle = document.getElementById('profileFormTitle');
+const profileName = document.getElementById('profileName');
+const profileFilePreview = document.getElementById('profileFilePreview');
+const btnDeleteProfile = document.getElementById('btnDeleteProfile');
+const modalDeleteConfirm = document.getElementById('modalDeleteConfirm');
+const deleteConfirmText = document.getElementById('deleteConfirmText');
+
+function initPerfiles() {
+  const guardados = localStorage.getItem('album_lista_perfiles');
+  if (guardados) {
+    listaPerfiles = JSON.parse(guardados);
+  } else {
+    listaPerfiles = [...perfilesPorDefecto];
+    localStorage.setItem('album_lista_perfiles', JSON.stringify(listaPerfiles));
+  }
+
+  renderMenuPerfiles();
+
+  const ultimoPerfil = localStorage.getItem('album_perfil_activo');
+  if (ultimoPerfil && listaPerfiles.some(p => p.id === ultimoPerfil)) {
+    seleccionarPerfil(ultimoPerfil);
+  }
+}
+
+function renderMenuPerfiles() {
+  contenedorPerfiles.innerHTML = '';
+  listaPerfiles.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'card-perfil';
+    card.onclick = () => seleccionarPerfil(p.id);
+
+    card.innerHTML = `
+      <button class="btn-edit-user" onclick="event.stopPropagation(); openProfileForm(true, '${p.id}')">⚙️</button>
+      <div class="avatar" style="background-image: url('${p.img}')"></div>
+      <div class="name-perfil">${p.nombre}</div>
+    `;
+    contenedorPerfiles.appendChild(card);
+  });
+}
+
+function seleccionarPerfil(id) {
+  perfilActivo = id;
+  localStorage.setItem('album_perfil_activo', id);
+  const target = listaPerfiles.find(p => p.id === id);
+  nombreUsuario.textContent = target ? target.nombre : id;
+
+  modalPerfiles.style.display = 'none';
+  mainHeader.style.display = 'block';
+
+  window.scrollTo(0, 0); // Reinicia el scroll automáticamente[cite: 1]
+  render();
+}
+
+function mostrarSelector() {
+  modalPerfiles.style.display = 'flex';
+  mainHeader.style.display = 'none';
+  renderMenuPerfiles();
+}
+
+/* GESTIÓN DE CREACIÓN / EDICIÓN EN BASE 64 */
+function openProfileForm(editMode, id = '') {
+  isEditingMode = editMode;
+  editingProfileId = id;
+  profileName.value = '';
+  currentBase64Photo = '';
+  profileFilePreview.style.backgroundImage = '';
+  profileFilePreview.style.display = 'none';
+
+  if (editMode) {
+    profileFormTitle.textContent = 'Editar Perfil';
+    btnDeleteProfile.style.display = 'block';
+    const p = listaPerfiles.find(x => x.id === id);
+    if (p) {
+      profileName.value = p.nombre;
+      currentBase64Photo = p.img;
+      profileFilePreview.style.backgroundImage = `url('${p.img}')`;
+      profileFilePreview.style.display = 'block';
+    }
+  } else {
+    profileFormTitle.textContent = 'Nuevo Perfil';
+    btnDeleteProfile.style.display = 'none';
+  }
+  modalProfileForm.style.display = 'flex';
+}
+
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(event) {
+    currentBase64Photo = event.target.result; // Cadena en formato Base64 limpia
+    profileFilePreview.style.backgroundImage = `url('${currentBase64Photo}')`;
+    profileFilePreview.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveProfileForm() {
+  const nombre = profileName.value.trim();
+  if (!nombre) { alert('Por favor, introduce un nombre válido.'); return; }
+
+  // Si no subió foto, añadimos un avatar por defecto gris abstracto
+  const fotoFinal = currentBase64Photo || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150';
+
+  if (isEditingMode) {
+    listaPerfiles = listaPerfiles.map(p => {
+      if (p.id === editingProfileId) {
+        return { ...p, nombre: nombre, img: fotoFinal };
+      }
+      return p;
+    });
+  } else {
+    const nuevoId = 'u_' + Date.now();
+    listaPerfiles.push({ id: nuevoId, nombre: nombre, img: fotoFinal });
+  }
+
+  localStorage.setItem('album_lista_perfiles', JSON.stringify(listaPerfiles));
+  closeProfileForm();
+  renderMenuPerfiles();
+}
+
+function closeProfileForm() { modalProfileForm.style.display = 'none'; }
+function closeProfileFormExternal(e) { if (e.target === modalProfileForm) closeProfileForm(); }
+
+/* VENTANA DE ELIMINACIÓN BONITA */
+function triggerDeleteConfirm() {
+  const p = listaPerfiles.find(x => x.id === editingProfileId);
+  deleteConfirmText.textContent = `¿Estás seguro de que de verdad quieres eliminar el perfil de "${p ? p.nombre : ''}"? Esta acción borrará permanentemente todo su progreso y cromos colectados.`;
+  modalDeleteConfirm.style.display = 'flex';
+}
+
+function closeDeleteConfirm() { modalDeleteConfirm.style.display = 'none'; }
+
+function executeProfileDelete() {
+  // Limpia los datos de los cromos guardados de ese perfil
+  localStorage.removeItem('album_' + editingProfileId);
+
+  // Filtra la lista eliminando el ID activo
+  listaPerfiles = listaPerfiles.filter(p => p.id !== editingProfileId);
+  localStorage.setItem('album_lista_perfiles', JSON.stringify(listaPerfiles));
+
+  // Si borraste el perfil en uso, remueve el puntero activo
+  if (perfilActivo === editingProfileId) {
+    localStorage.removeItem('album_perfil_activo');
+    perfilActivo = '';
+  }
+
+  closeDeleteConfirm();
+  closeProfileForm();
+  renderMenuPerfiles();
+}
+
+/* LÓGICA DE FILTRADOS Y REPETIDAS DEL ÁLBUM */
+function toggleRepetidas() {
+  soloRepetidas = !soloRepetidas;
+  if(soloRepetidas) {
+    btnRepetidas.classList.add('active');
+    btnRepetidas.querySelector('span').textContent = '👁️ Ver Todo';
+  } else {
+    btnRepetidas.classList.remove('active');
+    btnRepetidas.querySelector('span').textContent = '🔄 Ver Repetidas';
+  }
+  render();
+}
+
+function key(){return 'album_'+perfilActivo;}
+function load(){return JSON.parse(localStorage.getItem(key())||'{}');}
+function save(d){localStorage.setItem(key(),JSON.stringify(d));}
+
+function setSticker(id){
+ const d=load();
+ d[id]=(d[id]||0)+1;
+ save(d); render();
+}
+
+function openManager(id, currentCount) {
+  selectedStickerIdForMenu = id;
+  managerTitle.textContent = `Cromo ${id}`;
+  inputCounter.value = currentCount;
+  modalManager.style.display = 'flex';
+}
+
+function adjustInputVal(amount) {
+  let val = parseInt(inputCounter.value) || 0;
+  val += amount;
+  if (val < 0) val = 0;
+  inputCounter.value = val;
+}
+
+function saveManagerAction() {
+  const d = load();
+  let val = parseInt(inputCounter.value) || 0;
+  if (val <= 0) { delete d[selectedStickerIdForMenu]; } else { d[selectedStickerIdForMenu] = val; }
+  save(d);
+  modalManager.style.display = 'none';
+  render();
+}
+
+function shortcutManagerAction(type) {
+  const d = load();
+  if (type === 'clear-rep') { d[selectedStickerIdForMenu] = 1; }
+  else if (type === 'reset') { delete d[selectedStickerIdForMenu]; }
+  save(d);
+  modalManager.style.display = 'none';
+  render();
+}
+
+function closeManagerExternal(e) { if (e.target === modalManager) modalManager.style.display = 'none'; }
+
+function render(){
+ if(!perfilActivo) return;
+ const d=load();
+ let total=0,have=0,rep=0;
+
+ app.innerHTML='';
+ const q=search.value.toLowerCase();
+
+ function processStickerGroup(idList, titleText, searchKeywordMatch) {
+   let sectorHasCards = false;
+   const tempDiv = document.createElement('div');
+   tempDiv.className = 'grid';
+
+   idList.forEach(id => {
+     const st = d[id] || 0;
+     const labelNum = id.replace(/[A-Z]/g, '');
+     total++;
+     if(st > 0) have++;
+     if(st > 1) rep += st - 1;
+
+     if(soloRepetidas && st <= 1) return;
+
+     sectorHasCards = true;
+     const el = document.createElement('div');
+     el.className = 'sticker ' + (st == 0 ? 's0' : st == 1 ? 's1' : 's2');
+     el.innerHTML = `<span>${labelNum}</span>`;
+
+     if(st > 1) el.innerHTML += `<span class="rep-badge">x${st - 1}</span>`;
+
+     el.onclick = () => setSticker(id);
+     el.oncontextmenu = (e) => { e.preventDefault(); openManager(id, st); };
+     tempDiv.appendChild(el);
+   });
+
+   if (searchKeywordMatch && sectorHasCards) {
+     const sec = document.createElement('div');
+     sec.className = 'section';
+     sec.innerHTML = `<h3>${titleText}</h3>`;
+     sec.appendChild(tempDiv);
+     app.appendChild(sec);
+   }
+ }
+
+ // 1. Especiales
+ let idsSp = []; for(let i=0; i<=4; i++) idsSp.push('FWC'+String(i).padStart(2,'0'));
+ processStickerGroup(idsSp, '⭐ Especiales', 'especiales'.includes(q) || '⭐'.includes(q) || q === '');
+
+ // 2. Balón y Figuras
+ let idsEx = []; for(let i=5; i<=8; i++) idsEx.push('FWC'+String(i).padStart(2,'0'));
+ processStickerGroup(idsEx, '⚽ Balón y Figuras', 'balon y figuras'.includes(q) || '⚽'.includes(q) || q === '');
+
+ // 3. Países
+ countries.forEach(c=>{
+   let idsPais = []; for(let i=0; i<=11; i++) idsPais.push(c[0]+String(i).padStart(2,'0'));
+   processStickerGroup(idsPais, c[1], c[1].toLowerCase().includes(q));
+ });
+
+ if(soloRepetidas && app.innerHTML === '') {
+   app.innerHTML = '<div class="section" style="text-align:center; color:var(--text-light); padding: 40px 20px;">🎉 ¡No hay repetidas de cambio en este perfil!</div>';
+ }
+
+ document.getElementById('stats').innerHTML = `
+   <span>Faltan: <strong>${total-have}</strong></span>
+   <span>Obtenidas: <strong>${have}/${total}</strong></span>
+   <span>Repetidas (Para cambio): <strong>${rep}</strong></span>
+ `;
+}
+
+search.oninput=render;
+initPerfiles();
+</script>
+</body>
+</html>
